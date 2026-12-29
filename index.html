@@ -57,6 +57,11 @@
     #recent-meetup-records[hidden] { display: none; }
     summary { display: flex; justify-content: space-between; gap: 10px; padding: 13px; cursor: pointer; font-size: 13px; font-weight: 750; }
     summary span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .meetup-disclosure > summary { margin: 0; padding: 0; list-style: none; }
+    .meetup-disclosure > summary::-webkit-details-marker { display: none; }
+    .meetup-disclosure[open] > summary { margin-bottom: 14px; }
+    .meetup-disclosure > summary::after { content: "+"; color: var(--accent-strong); font-size: 20px; line-height: 1; }
+    .meetup-disclosure[open] > summary::after { content: "-"; }
     .table-wrap { overflow-x: auto; padding: 0 10px 10px; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -114,18 +119,18 @@
       <div class="panel-head"><div><h2>정기전 기록</h2><p class="sub">총점이 높은 순으로 표시합니다.</p></div><span class="badge">첫째 · 셋째 금요일</span></div>
       <div id="regular-events"></div>
     </section>
-    <section class="panel" id="meetups" hidden>
-      <div class="panel-head"><div><h2>반기 누계 벙 기록</h2><p class="sub">하반기를 먼저 표시하고, 각 반기에서 참여점수가 높은 회원부터 보여줍니다.</p></div><span class="badge">참여점수순</span></div>
+    <section class="panel" id="points">
+      <div class="panel-head"><div><h2>포인트 현황</h2><p class="sub">승리·참가·에버상승·기타 및 사용 포인트</p></div><span class="badge">공개 열람</span></div>
+      <div id="points-table"></div>
+    </section>
+    <details class="panel meetup-disclosure" id="meetups" hidden>
+      <summary class="panel-head"><div><h2>반기 누계 벙 기록</h2><p class="sub">하반기를 먼저 표시하고, 각 반기에서 참여점수가 높은 회원부터 보여줍니다.</p></div><span class="badge">참여점수순</span></summary>
       <div id="meetup-summaries"></div>
       <details class="event recent-events" id="recent-meetup-records">
         <summary>최근 벙 기록 <span id="meetup-event-count">클릭하여 확인</span></summary>
         <div id="meetup-events"></div>
       </details>
-    </section>
-    <section class="panel" id="points">
-      <div class="panel-head"><div><h2>포인트 현황</h2><p class="sub">승리·참가·에버상승·기타 및 사용 포인트</p></div><span class="badge">공개 열람</span></div>
-      <div id="points-table"></div>
-    </section>
+    </details>
     <p class="status" id="status" role="status" aria-live="polite">관리 시트에서 공개 데이터를 불러오는 중입니다.</p>
     <footer>공개용 가공 데이터 · 원본 관리 시트는 비공개로 유지됩니다.</footer>
   </div>
