@@ -201,9 +201,13 @@
       const members = Array.isArray(data.members) ? data.members : [];
       const regularEvents = Array.isArray(data.regularEvents) ? data.regularEvents : [];
       const meetupEvents = Array.isArray(data.meetupEvents) ? data.meetupEvents : [];
-      const summaries = Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [];
+      const activeMemberNames = new Set(
+        members.map((member) => String(member.name || "").trim()).filter(Boolean)
+      );
+      const summaries = (Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [])
+        .filter((summary) => activeMemberNames.has(String(summary.name || "").trim()));
       const points = Array.isArray(data.points) ? data.points : [];
-      document.getElementById("meetups").hidden = data.showMeetupData !== true;
+      document.getElementById("meetups").hidden = data.showMeetupData === false;
       document.getElementById("meetup-event-count").textContent =
         meetupEvents.length ? `${meetupEvents.length}개 기록 · 클릭하여 확인` : "기록 없음";
       document.getElementById("member-count").textContent = `${members.length}명`;
