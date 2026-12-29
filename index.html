@@ -53,6 +53,7 @@
     .member-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
     .member-list li { padding: 6px 9px; border-radius: 7px; background: #edf3df; font-size: 12px; }
     .event { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+    #meetups[hidden] { display: none; }
     #recent-meetup-records[hidden] { display: none; }
     summary { display: flex; justify-content: space-between; gap: 10px; padding: 13px; cursor: pointer; font-size: 13px; font-weight: 750; }
     summary span { color: var(--muted); font-size: 11px; white-space: nowrap; }
@@ -113,7 +114,7 @@
       <div class="panel-head"><div><h2>정기전 기록</h2><p class="sub">총점이 높은 순으로 표시합니다.</p></div><span class="badge">첫째 · 셋째 금요일</span></div>
       <div id="regular-events"></div>
     </section>
-    <section class="panel" id="meetups">
+    <section class="panel" id="meetups" hidden>
       <div class="panel-head"><div><h2>반기 누계 벙 기록</h2><p class="sub">하반기를 먼저 표시하고, 각 반기에서 참여점수가 높은 회원부터 보여줍니다.</p></div><span class="badge">참여점수순</span></div>
       <div id="meetup-summaries"></div>
       <details class="event recent-events" id="recent-meetup-records">
@@ -202,8 +203,7 @@
       const meetupEvents = Array.isArray(data.meetupEvents) ? data.meetupEvents : [];
       const summaries = Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [];
       const points = Array.isArray(data.points) ? data.points : [];
-      document.getElementById("recent-meetup-records").hidden =
-        data.showRecentMeetupRecords === false;
+      document.getElementById("meetups").hidden = data.showMeetupData !== true;
       document.getElementById("meetup-event-count").textContent =
         meetupEvents.length ? `${meetupEvents.length}개 기록 · 클릭하여 확인` : "기록 없음";
       document.getElementById("member-count").textContent = `${members.length}명`;
