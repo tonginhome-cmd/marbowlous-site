@@ -87,7 +87,7 @@
   <div class="shell">
     <header>
       <div class="brand">MARBOWLOUS<small>BOWLING CLUB</small></div>
-      <a class="button" href="https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec?page=entry">관리자 로그인</a>
+      <a class="button" href="https://script.google.com/macros/s/AKfycbxdLawoBecjU_nvexfql7_H2Aau3aNEHmeOd0Id6mlzZPSB6x3AcA5S5bG6nSL4PN61tw/exec?page=entry">관리자 로그인</a>
     </header>
     <section class="hero">
       <div class="eyebrow">PUBLIC CLUB DASHBOARD</div>
@@ -135,7 +135,7 @@
     <footer>공개용 가공 데이터 · 원본 관리 시트는 비공개로 유지됩니다.</footer>
   </div>
   <script>
-    const appsScriptUrl = "https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec";
+    const appsScriptUrl = "https://script.google.com/macros/s/AKfycbxdLawoBecjU_nvexfql7_H2Aau3aNEHmeOd0Id6mlzZPSB6x3AcA5S5bG6nSL4PN61tw/exec";
     const statusNode = document.getElementById("status");
 
     function formatNumber(value) {
@@ -205,14 +205,20 @@
     function renderDashboard(data) {
       const members = Array.isArray(data.members) ? data.members : [];
       const regularEvents = Array.isArray(data.regularEvents) ? data.regularEvents : [];
-      const meetupEvents = Array.isArray(data.meetupEvents) ? data.meetupEvents : [];
       const activeMemberNames = new Set(
         members.map((member) => String(member.name || "").trim()).filter(Boolean)
       );
+      const meetupEvents = (Array.isArray(data.meetupEvents) ? data.meetupEvents : [])
+        .map((event) => ({
+          ...event,
+          players: (event.players || []).filter((player) => activeMemberNames.has(String(player.name || "").trim()))
+        }))
+        .filter((event) => event.players.length);
       const summaries = (Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [])
         .filter((summary) => activeMemberNames.has(String(summary.name || "").trim()));
       const points = Array.isArray(data.points) ? data.points : [];
       document.getElementById("meetups").hidden = data.showMeetupData === false;
+      document.getElementById("recent-meetup-records").hidden = data.showRecentMeetupRecords === false;
       document.getElementById("meetup-event-count").textContent =
         meetupEvents.length ? `${meetupEvents.length}개 기록 · 클릭하여 확인` : "기록 없음";
       document.getElementById("member-count").textContent = `${members.length}명`;
