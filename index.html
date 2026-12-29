@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131a">
-  <meta name="description" content="마볼러스 볼링 클럽 관리 웹사이트">
+  <meta name="description" content="마볼러스 볼링 클럽의 공개 점수와 포인트 현황">
   <title>마볼러스 | 볼링 클럽</title>
   <style>
     :root {
       color-scheme: dark;
       --bg: #11131a;
       --panel: #1a1d27;
+      --panel-2: #202431;
       --line: #303543;
       --muted: #9da4b4;
       --text: #f5f5f7;
@@ -19,56 +20,278 @@
       font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      margin: 0;
-      padding: 24px;
-      background: radial-gradient(ellipse at top, #222735, var(--bg) 60%);
-      color: var(--text);
-    }
-    main {
-      width: min(100%, 560px);
-      padding: 36px;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: rgba(26, 29, 39, .94);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, .34);
-    }
+    body { margin: 0; background: radial-gradient(ellipse at top, #222735, var(--bg) 55%); color: var(--text); }
+    .shell { width: min(1180px, 100% - 32px); margin: 0 auto; padding-bottom: 48px; }
+    header { display: flex; align-items: center; justify-content: space-between; min-height: 72px; border-bottom: 1px solid var(--line); }
     .brand { color: var(--accent); font-size: 12px; font-weight: 850; letter-spacing: .2em; }
-    h1 { margin: 14px 0 8px; font-size: clamp(30px, 7vw, 42px); letter-spacing: -.04em; }
-    p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-    nav { display: grid; gap: 10px; margin-top: 28px; }
-    a {
-      display: flex;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 16px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 800;
-      text-decoration: none;
+    .brand small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; letter-spacing: .18em; }
+    a, button { font: inherit; }
+    .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 13px; font-weight: 800; text-decoration: none; }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .button:hover { border-color: var(--accent); }
+    .hero { padding: 36px 0 24px; }
+    .eyebrow { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    h1 { margin: 9px 0; font-size: clamp(30px, 6vw, 46px); letter-spacing: -.05em; }
+    .hero p, .sub { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px; }
+    nav a { padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); font-size: 12px; text-decoration: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat, .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .stat { padding: 15px; }
+    .stat span { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; }
+    .stat strong { font-size: 17px; }
+    .panel { margin: 12px 0; padding: 18px; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { margin: 0 0 5px; font-size: 18px; }
+    h3 { margin: 0; font-size: 14px; }
+    .badge { padding: 6px 9px; border-radius: 8px; background: rgba(215,255,112,.1); color: var(--accent); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .member-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .member-group { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel-2); }
+    .member-group h3 { margin-bottom: 10px; }
+    .member-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .member-list li { padding: 6px 9px; border-radius: 7px; background: #303543; font-size: 12px; }
+    .event { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+    summary { display: flex; justify-content: space-between; gap: 10px; padding: 13px; cursor: pointer; font-size: 13px; font-weight: 750; }
+    summary span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; padding: 0 10px 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 700; }
+    .empty { padding: 17px; border: 1px dashed #42495a; border-radius: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+    .status { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
+    .status.error { color: #ff9a9a; }
+    footer { padding: 18px 0; color: var(--muted); font-size: 11px; text-align: center; }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 22px, 1180px); }
+      header { min-height: 62px; }
+      .hero { padding-top: 27px; }
+      .stats { grid-template-columns: 1fr; gap: 7px; }
+      .stat { display: flex; align-items: center; justify-content: space-between; }
+      .stat span { margin: 0; }
+      .member-groups { grid-template-columns: 1fr; }
+      .panel { padding: 14px; }
+      .panel-head { flex-direction: column; }
     }
-    a:hover { border-color: var(--accent); }
-    a.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-    footer { margin-top: 24px; font-size: 11px; text-align: center; }
-    @media (max-width: 480px) { main { padding: 26px 20px; } }
   </style>
 </head>
 <body>
-  <main>
-    <div class="brand">MARBOWLOUS BOWLING CLUB</div>
-    <h1>마볼러스</h1>
-    <p>벙 기록, 정기전, 회원별 점수와 포인트를 확인하고 관리하는 공식 페이지입니다.</p>
-    <nav aria-label="사이트 메뉴">
-      <a class="primary" href="https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec">공개 관리 웹사이트 열기</a>
-      <a href="https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec?page=entry">점수 입력 · 관리자 로그인</a>
+  <div class="shell">
+    <header>
+      <div class="brand">MARBOWLOUS<small>BOWLING CLUB</small></div>
+      <a class="button" href="https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec?page=entry">관리자 로그인</a>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">PUBLIC CLUB DASHBOARD</div>
+      <h1>마볼러스 기록</h1>
+      <p>정회원, 정기전 점수, 벙 누계와 포인트 현황을 확인할 수 있습니다.<br>원본 시트와 점수 입력은 관리자 로그인 후 이용할 수 있습니다.</p>
+      <div class="hero-actions">
+        <button class="button primary" id="refresh" type="button">데이터 새로고침</button>
+      </div>
+    </section>
+    <nav aria-label="기록 메뉴">
+      <a href="#members">정회원</a>
+      <a href="#regular">정기전</a>
+      <a href="#meetups">벙 누계</a>
+      <a href="#points">포인트</a>
     </nav>
-    <footer><p>공개 안내 페이지 · 원본 관리 시트는 비공개로 유지됩니다.</p></footer>
-  </main>
+    <section class="stats" aria-label="클럽 현황">
+      <article class="stat"><span>정회원</span><strong id="member-count">불러오는 중</strong></article>
+      <article class="stat"><span>정기전 기록</span><strong id="regular-count">불러오는 중</strong></article>
+      <article class="stat"><span>누적 포인트</span><strong id="point-total">불러오는 중</strong></article>
+    </section>
+    <section class="panel" id="members">
+      <div class="panel-head"><div><h2>정회원 명단</h2><p class="sub">성별 정보만 표시하며 생년월일·연락처는 공개하지 않습니다.</p></div><span class="badge">공개 열람</span></div>
+      <div class="member-groups">
+        <section class="member-group"><h3 id="male-heading">남성 회원</h3><ul class="member-list" id="male-members"></ul></section>
+        <section class="member-group"><h3 id="female-heading">여성 회원</h3><ul class="member-list" id="female-members"></ul></section>
+      </div>
+    </section>
+    <section class="panel" id="regular">
+      <div class="panel-head"><div><h2>정기전 기록</h2><p class="sub">총점이 높은 순으로 표시합니다.</p></div><span class="badge">첫째 · 셋째 금요일</span></div>
+      <div id="regular-events"></div>
+    </section>
+    <section class="panel" id="meetups">
+      <div class="panel-head"><div><h2>반기 누계 벙 기록</h2><p class="sub">하반기를 먼저 표시하고, 각 반기에서 참여점수가 높은 회원부터 보여줍니다.</p></div><span class="badge">참여점수순</span></div>
+      <div id="meetup-summaries"></div>
+      <h2 style="margin:20px 0 8px">최근 벙 기록</h2>
+      <div id="meetup-events"></div>
+    </section>
+    <section class="panel" id="points">
+      <div class="panel-head"><div><h2>포인트 현황</h2><p class="sub">승리·참가·에버상승·기타 및 사용 포인트</p></div><span class="badge">공개 열람</span></div>
+      <div id="points-table"></div>
+    </section>
+    <p class="status" id="status" role="status" aria-live="polite">관리 시트에서 공개 데이터를 불러오는 중입니다.</p>
+    <footer>공개용 가공 데이터 · 원본 관리 시트는 비공개로 유지됩니다.</footer>
+  </div>
+  <script>
+    const appsScriptUrl = "https://script.google.com/macros/s/AKfycbwIMt2iGqnJv_ZI8r8XXh63boPDU5NN7TK2hMlVP-c1OMryJ6OQUHm9RhHQSywGTK657g/exec";
+    const statusNode = document.getElementById("status");
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("ko-KR");
+    }
+
+    function addTable(container, headers, rows) {
+      container.replaceChildren();
+      if (!rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "표시할 데이터가 없습니다.";
+        container.appendChild(empty);
+        return;
+      }
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrap";
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      headers.forEach((label) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      const tbody = document.createElement("tbody");
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        row.forEach((value) => {
+          const td = document.createElement("td");
+          td.textContent = value == null ? "" : String(value);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.append(thead, tbody);
+      wrapper.appendChild(table);
+      container.appendChild(wrapper);
+    }
+
+    function addEvents(container, events, headers, getRows, getLabel) {
+      container.replaceChildren();
+      if (!events.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "표시할 기록이 없습니다.";
+        container.appendChild(empty);
+        return;
+      }
+      events.forEach((event) => {
+        const details = document.createElement("details");
+        details.className = "event";
+        const summary = document.createElement("summary");
+        summary.textContent = getLabel(event);
+        const count = document.createElement("span");
+        count.textContent = `${event.players.length}명`;
+        summary.appendChild(count);
+        details.appendChild(summary);
+        const tableContainer = document.createElement("div");
+        addTable(tableContainer, headers, getRows(event));
+        details.appendChild(tableContainer);
+        container.appendChild(details);
+      });
+    }
+
+    function renderDashboard(data) {
+      const members = Array.isArray(data.members) ? data.members : [];
+      const regularEvents = Array.isArray(data.regularEvents) ? data.regularEvents : [];
+      const meetupEvents = Array.isArray(data.meetupEvents) ? data.meetupEvents : [];
+      const summaries = Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [];
+      const points = Array.isArray(data.points) ? data.points : [];
+      document.getElementById("member-count").textContent = `${members.length}명`;
+      document.getElementById("regular-count").textContent = `${regularEvents.length}회`;
+      document.getElementById("point-total").textContent =
+        `${formatNumber(points.reduce((sum, row) => sum + Number(row.total || 0), 0))}점 · ${points.length}명`;
+
+      [["남", "male-members", "male-heading"], ["여", "female-members", "female-heading"]].forEach(([gender, listId, headingId]) => {
+        const group = members.filter((member) => member.gender === gender);
+        const list = document.getElementById(listId);
+        list.replaceChildren();
+        document.getElementById(headingId).textContent = `${gender === "남" ? "남성" : "여성"} 회원 ${group.length}명`;
+        group.forEach((member) => {
+          const item = document.createElement("li");
+          item.textContent = member.name;
+          list.appendChild(item);
+        });
+      });
+
+      addEvents(
+        document.getElementById("regular-events"),
+        regularEvents,
+        ["팀", "이름", "1G", "2G", "3G", "핸디", "총점", "A/V", "승리", "참가", "에버상승", "총포인트"],
+        (event) => event.players.map((player) => [
+          player.team, player.name,
+          ...[0, 1, 2].map((index) => player.scores[index] == null ? "" : formatNumber(player.scores[index])),
+          formatNumber(player.handicap), formatNumber(player.total), formatNumber(player.average),
+          formatNumber(player.victoryPoints), formatNumber(player.attendancePoints),
+          formatNumber(player.averageIncreasePoints), formatNumber(player.totalPoints)
+        ]),
+        (event) => `${event.date} · ${event.label}`
+      );
+
+      addTable(
+        document.getElementById("meetup-summaries"),
+        ["기간", "이름", "게임수", "A/V", "참여점수", "벙장 횟수"],
+        summaries.slice().sort((left, right) =>
+          String(right.period).localeCompare(String(left.period), "ko") ||
+          Number(right.participationPoints || 0) - Number(left.participationPoints || 0) ||
+          String(left.name).localeCompare(String(right.name), "ko")
+        ).map((row) => [
+          row.period, row.name, formatNumber(row.games), formatNumber(row.average),
+          formatNumber(row.participationPoints), formatNumber(row.hostCount)
+        ])
+      );
+
+      addEvents(
+        document.getElementById("meetup-events"),
+        meetupEvents,
+        ["이름", "게임별 점수", "핸디 합계", "구분", "참여점수"],
+        (event) => event.players.map((player) => [
+          player.name,
+          player.scores.map((score) => `${score.game}G ${formatNumber(score.score)}`).join(" · "),
+          formatNumber(player.handicap), player.organizer ? "벙장" : "참여자",
+          formatNumber(player.participationPoints)
+        ]),
+        (event) => `${event.date} · ${event.eventNumber}회차 벙`
+      );
+
+      const rankedPoints = points.slice().sort((left, right) =>
+        Number(right.total || 0) - Number(left.total || 0) ||
+        String(left.name).localeCompare(String(right.name), "ko")
+      );
+      addTable(
+        document.getElementById("points-table"),
+        ["순위", "이름", "승리", "참가", "에버상승", "기타", "사용", "누계"],
+        rankedPoints.map((row, index) => [
+          index + 1, row.name, formatNumber(row.victory), formatNumber(row.attendance),
+          formatNumber(row.averageIncrease), formatNumber(row.other), formatNumber(row.spent),
+          formatNumber(row.total)
+        ])
+      );
+      statusNode.classList.remove("error");
+      statusNode.textContent = `최근 갱신: ${data.updatedAt || "확인 불가"}`;
+    }
+
+    window.marbowlousDashboardLoaded = renderDashboard;
+
+    function loadDashboard() {
+      statusNode.classList.remove("error");
+      statusNode.textContent = "관리 시트에서 공개 데이터를 불러오는 중입니다...";
+      const previous = document.getElementById("dashboard-data");
+      if (previous) previous.remove();
+      const script = document.createElement("script");
+      script.id = "dashboard-data";
+      script.src = `${appsScriptUrl}?format=publicData&refresh=${Date.now()}`;
+      script.onerror = () => {
+        statusNode.classList.add("error");
+        statusNode.textContent = "데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+        script.remove();
+      };
+      document.head.appendChild(script);
+    }
+
+    document.getElementById("refresh").addEventListener("click", loadDashboard);
+    loadDashboard();
+  </script>
 </body>
 </html>
