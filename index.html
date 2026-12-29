@@ -114,8 +114,10 @@
     <section class="panel" id="meetups">
       <div class="panel-head"><div><h2>반기 누계 벙 기록</h2><p class="sub">하반기를 먼저 표시하고, 각 반기에서 참여점수가 높은 회원부터 보여줍니다.</p></div><span class="badge">참여점수순</span></div>
       <div id="meetup-summaries"></div>
-      <h2 style="margin:20px 0 8px">최근 벙 기록</h2>
-      <div id="meetup-events"></div>
+      <details class="event recent-events">
+        <summary>최근 벙 기록 <span id="meetup-event-count">클릭하여 확인</span></summary>
+        <div id="meetup-events"></div>
+      </details>
     </section>
     <section class="panel" id="points">
       <div class="panel-head"><div><h2>포인트 현황</h2><p class="sub">승리·참가·에버상승·기타 및 사용 포인트</p></div><span class="badge">공개 열람</span></div>
@@ -198,6 +200,8 @@
       const meetupEvents = Array.isArray(data.meetupEvents) ? data.meetupEvents : [];
       const summaries = Array.isArray(data.meetupSummaries) ? data.meetupSummaries : [];
       const points = Array.isArray(data.points) ? data.points : [];
+      document.getElementById("meetup-event-count").textContent =
+        meetupEvents.length ? `${meetupEvents.length}개 기록 · 클릭하여 확인` : "기록 없음";
       document.getElementById("member-count").textContent = `${members.length}명`;
       document.getElementById("regular-count").textContent = `${regularEvents.length}회`;
       document.getElementById("point-total").textContent =
